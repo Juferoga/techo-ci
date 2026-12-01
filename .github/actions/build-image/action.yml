@@ -1,0 +1,60 @@
+name: build-image
+description: Valida los contextos adicionales y construye las imágenes del repo que llama
+
+inputs:
+  command:
+    description: "Qué hacer: slots, explain, test o runtime"
+    required: true
+  build-contexts:
+    description: "Una línea por contexto adicional: nombre=propietario/repo"
+    required: false
+    default: ""
+  context-outcomes:
+    description: "Resultado de cada descarga de contexto, separado por espacios"
+    required: false
+    default: ""
+  contexts-token-provided:
+    description: "Indica si el repo que llama definió contexts-token, sin recibir su valor"
+    required: false
+    default: "false"
+
+outputs:
+  name-1:
+    description: Nombre del contexto 1
+    value: ${{ steps.build-image.outputs.name-1 }}
+  repository-1:
+    description: Repositorio del contexto 1
+    value: ${{ steps.build-image.outputs.repository-1 }}
+  name-2:
+    description: Nombre del contexto 2
+    value: ${{ steps.build-image.outputs.name-2 }}
+  repository-2:
+    description: Repositorio del contexto 2
+    value: ${{ steps.build-image.outputs.repository-2 }}
+  name-3:
+    description: Nombre del contexto 3
+    value: ${{ steps.build-image.outputs.name-3 }}
+  repository-3:
+    description: Repositorio del contexto 3
+    value: ${{ steps.build-image.outputs.repository-3 }}
+  name-4:
+    description: Nombre del contexto 4
+    value: ${{ steps.build-image.outputs.name-4 }}
+  repository-4:
+    description: Repositorio del contexto 4
+    value: ${{ steps.build-image.outputs.repository-4 }}
+
+runs:
+  using: composite
+  steps:
+    - name: Ejecutar build_image.py
+      id: build-image
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        COMMAND: ${{ inputs.command }}
+        BUILD_CONTEXTS: ${{ inputs.build-contexts }}
+        CONTEXT_OUTCOMES: ${{ inputs.context-outcomes }}
+        CONTEXTS_TOKEN_PROVIDED: ${{ inputs.contexts-token-provided }}
+      run: python3 -I "$ACTION_PATH/build_image.py" "$COMMAND"

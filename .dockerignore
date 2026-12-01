@@ -1,0 +1,14 @@
+*
+!.dockerignore
+!.env.example
+!.github/**/*.py
+!.github/**/*.yaml
+!.github/**/*.yml
+!.gitignore
+!Dockerfile
+!LICENSE
+!PATRONES.md
+!README.md
+!pytest.ini
+!tests/**/*.py
+!tests/requirements.txt

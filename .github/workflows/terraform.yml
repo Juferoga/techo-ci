@@ -1,0 +1,35 @@
+name: terraform
+
+on:
+  workflow_call:
+    inputs:
+      directories:
+        description: "Arreglo JSON de carpetas con configuración raíz"
+        type: string
+        required: false
+        default: '["."]'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Descargar el repo que llama
+        uses: actions/checkout@v7.0.1
+        with:
+          path: source
+          persist-credentials: false
+
+      - name: Instalar Terraform
+        uses: hashicorp/setup-terraform@v4.0.1
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+
+      - name: Validar las carpetas
+        uses: $/.github/actions/validate-terraform
+        with:
+          directories: ${{ inputs.directories }}

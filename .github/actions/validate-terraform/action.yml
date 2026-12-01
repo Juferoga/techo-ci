@@ -1,0 +1,18 @@
+name: validate-terraform
+description: Revisa el formato y valida las carpetas de Terraform del repo que llama
+
+inputs:
+  directories:
+    description: "Arreglo JSON de carpetas con configuración raíz"
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Ejecutar validate_directories.py
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        DIRECTORIES: ${{ inputs.directories }}
+      run: python3 -I "$ACTION_PATH/validate_directories.py" source

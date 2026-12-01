@@ -1,0 +1,7 @@
+paths:
+  .github/workflows/application.yml:
+    ignore:
+      - '^specifying action "\$/\.github/actions/build-image" in invalid format because ref is missing\. available formats are "\{owner\}/\{repo\}@\{ref\}" or "\{owner\}/\{repo\}/\{path\}@\{ref\}"$'
+  .github/workflows/terraform.yml:
+    ignore:
+      - '^specifying action "\$/\.github/actions/validate-terraform" in invalid format because ref is missing\. available formats are "\{owner\}/\{repo\}@\{ref\}" or "\{owner\}/\{repo\}/\{path\}@\{ref\}"$'

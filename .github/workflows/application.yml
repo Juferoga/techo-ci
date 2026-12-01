@@ -1,0 +1,105 @@
+name: application
+
+on:
+  workflow_call:
+    inputs:
+      build-contexts:
+        description: "Una línea por contexto adicional: nombre=propietario/repo"
+        type: string
+        required: false
+        default: ""
+      build-runtime:
+        description: "Construye la imagen final después de la etapa test"
+        type: boolean
+        required: false
+        default: true
+    secrets:
+      contexts-token:
+        description: "Token de grano fino de solo lectura para los contextos privados"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Descargar el repo que llama
+        uses: actions/checkout@v7.0.1
+        with:
+          path: source
+          persist-credentials: false
+
+      - name: Validar los contextos adicionales
+        id: contexts
+        uses: $/.github/actions/build-image
+        with:
+          command: slots
+          build-contexts: ${{ inputs.build-contexts }}
+
+      - name: Descargar el contexto adicional 1
+        id: context-1
+        if: steps.contexts.outputs.repository-1 != ''
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ steps.contexts.outputs.repository-1 }}
+          path: contexts/${{ steps.contexts.outputs.name-1 }}
+          token: ${{ secrets.contexts-token || github.token }}
+          persist-credentials: false
+
+      - name: Descargar el contexto adicional 2
+        id: context-2
+        if: steps.contexts.outputs.repository-2 != ''
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ steps.contexts.outputs.repository-2 }}
+          path: contexts/${{ steps.contexts.outputs.name-2 }}
+          token: ${{ secrets.contexts-token || github.token }}
+          persist-credentials: false
+
+      - name: Descargar el contexto adicional 3
+        id: context-3
+        if: steps.contexts.outputs.repository-3 != ''
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ steps.contexts.outputs.repository-3 }}
+          path: contexts/${{ steps.contexts.outputs.name-3 }}
+          token: ${{ secrets.contexts-token || github.token }}
+          persist-credentials: false
+
+      - name: Descargar el contexto adicional 4
+        id: context-4
+        if: steps.contexts.outputs.repository-4 != ''
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ steps.contexts.outputs.repository-4 }}
+          path: contexts/${{ steps.contexts.outputs.name-4 }}
+          token: ${{ secrets.contexts-token || github.token }}
+          persist-credentials: false
+
+      - name: Explicar el fallo de un contexto
+        if: failure() && steps.contexts.outcome == 'success'
+        uses: $/.github/actions/build-image
+        with:
+          command: explain
+          build-contexts: ${{ inputs.build-contexts }}
+          context-outcomes: "${{ steps.context-1.outcome }} ${{ steps.context-2.outcome }} ${{ steps.context-3.outcome }} ${{ steps.context-4.outcome }}"
+          contexts-token-provided: ${{ secrets.contexts-token != '' }}
+
+      - name: Preparar buildx
+        uses: docker/setup-buildx-action@v4.4.1
+
+      - name: Construir la etapa test
+        uses: $/.github/actions/build-image
+        with:
+          command: test
+          build-contexts: ${{ inputs.build-contexts }}
+
+      - name: Construir la imagen final
+        if: inputs.build-runtime
+        uses: $/.github/actions/build-image
+        with:
+          command: runtime
+          build-contexts: ${{ inputs.build-contexts }}

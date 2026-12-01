@@ -1,0 +1,31 @@
+name: node
+
+on:
+  workflow_call:
+    inputs:
+      build-contexts:
+        description: "Una línea por contexto adicional: nombre=propietario/repo"
+        type: string
+        required: false
+        default: ""
+      build-runtime:
+        description: "Construye la imagen final después de la etapa test"
+        type: boolean
+        required: false
+        default: true
+    secrets:
+      contexts-token:
+        description: "Token de grano fino de solo lectura para los contextos privados"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  application:
+    uses: ./.github/workflows/application.yml
+    with:
+      build-contexts: ${{ inputs.build-contexts }}
+      build-runtime: ${{ inputs.build-runtime }}
+    secrets:
+      contexts-token: ${{ secrets.contexts-token }}
